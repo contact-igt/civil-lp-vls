@@ -13,6 +13,8 @@ export type Lead = {
   email: string;
   status: string;
   city: string;
+  wantsAdvisorCall: boolean;
+  preferredCallTime: string | null;
   consent: boolean;
   attribution: Record<string, string | null>;
 };

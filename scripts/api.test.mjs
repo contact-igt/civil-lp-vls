@@ -54,7 +54,7 @@ async function server(t, env) {
 
 const lead = {
   name: 'QA Fixture', phone: '0091 (98765) 43210', email: 'QA@example.test',
-  status: 'Junior advocate', city: 'சென்னை', consent: true, website: '',
+  status: 'Junior advocate', city: 'à®šà¯†à®©à¯à®©à¯ˆ', consent: true, website: '',
 };
 function post(base, data, headers = {}, raw = false) {
   return fetch(base + '/api/enquiry', {
@@ -98,7 +98,7 @@ test('local intake validates, persists and deduplicates concurrent Civil enquiri
     assert.equal(record.courseId, 'civil-procedure-civil-trial');
     assert.equal(record.phone, '+919876543210');
     assert.equal(record.email, 'qa@example.test');
-    assert.equal(record.city, 'சென்னை');
+    assert.equal(record.city, 'à®šà¯†à®©à¯à®©à¯ˆ');
     assert.equal(record.consent, true);
     assert.ok(Math.abs(Date.now() - Date.parse(record.submittedAt)) < 15000);
     assert.deepEqual(record.attribution, {
@@ -117,6 +117,34 @@ test('local intake validates, persists and deduplicates concurrent Civil enquiri
   }
   assert.equal(limited?.status, 429);
   assert.equal(limited?.headers.get('retry-after'), '600');
+});
+
+test('call preference requires a valid time window only when a call is requested', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'civil-call-preference-test-'));
+  const base = await server(t, { LEAD_MODE: 'local', CIVIL_LEAD_DB: join(dir, 'test.sqlite') });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const validLead = { ...lead, city: 'Chennai' };
+  const missing = await post(base, { ...validLead, wantsAdvisorCall: 'yes' });
+  assert.equal(missing.status, 422);
+  assert.deepEqual((await missing.json()).errors, { preferredCallTime: 'Select a preferred time to call.' });
+  const noCall = await post(base, { ...validLead, wantsAdvisorCall: 'no' });
+  assert.equal(noCall.status, 201);
+  const yesCall = await post(base, { ...validLead, email: 'advisor@example.test', wantsAdvisorCall: 'yes', preferredCallTime: 'afternoon' });
+  assert.equal(yesCall.status, 201);
+});
+
+test('localhost can reach Sheets mode when the production site URL is configured', async t => {
+  const base = await server(t, {
+    LEAD_MODE: 'sheets',
+    CIVIL_SITE_URL: 'https://civil.vlslawacademy.com',
+    CIVIL_LEAD_SHEET_URL: '',
+    CIVIL_LEAD_SHEET_TOKEN: '',
+    CIVIL_LEAD_IDEMPOTENCY_SECRET: '',
+  });
+  const response = await post(base, { ...lead, city: 'Chennai', wantsAdvisorCall: 'no' });
+  // 503 means local origin validation passed and the request reached Sheets configuration.
+  assert.equal(response.status, 503);
+  assert.notEqual((await response.json()).message, 'Open the course page and submit the form there.');
 });
 
 test('storage failure and disabled production return failure without a receipt', async t => {
@@ -170,7 +198,8 @@ test('webhook adapter requires a durable Civil receipt and an idempotency key', 
   const payload = {
     courseId: 'civil-procedure-civil-trial', submittedAt: new Date().toISOString(),
     name: lead.name, phone: '+919876543210', email: 'qa@example.test',
-    status: lead.status, city: lead.city, consent: true, attribution: { utm_source: 'qa' },
+    status: lead.status, city: lead.city, consent: true,
+    wantsAdvisorCall: true, preferredCallTime: 'afternoon', attribution: { utm_source: 'qa' },
   };
   const approved = { accepted: true, courseId: payload.courseId, id: 'fixture-receipt', created: true };
   const responses = [
@@ -234,6 +263,8 @@ test('Google Sheet adapter enforces Apps Script URL, follows redirects and passe
     assert.equal(body.token, settings.CIVIL_LEAD_SHEET_TOKEN);
     assert.equal(body.courseId, payload.courseId);
     assert.equal(body.email, payload.email);
+    assert.equal(body.wantsAdvisorCall, true);
+    assert.equal(body.preferredCallTime, 'afternoon');
     keys.push(body.idempotencyKey);
     return responses.shift();
   });

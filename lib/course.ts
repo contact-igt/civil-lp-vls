@@ -39,6 +39,7 @@ export const course = {
 export const title = 'Civil Procedure & Civil Trial Course | VLS Law Academy';
 export const description = 'Explore Civil Procedure and Civil Trial with VLS Law Academy. Learn about civil suits, pleadings, trial procedures, execution proceedings and Civil Rules of Practice.';
 export const statuses = ['Law student', 'Law graduate', 'Junior advocate', 'Practising advocate', 'Other'] as const;
+export const availabilityTimes = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'] as const;
 
 export const objectives = [
   ['Understand Civil Court Procedure', 'Follow a civil suit from its institution through trial, judgment and execution.'],

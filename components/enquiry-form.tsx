@@ -26,6 +26,7 @@ export function EnquiryForm() {
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [wantsAdvisorCall, setWantsAdvisorCall] = useState(true);
   const errors = result?.errors ?? {};
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export function EnquiryForm() {
       const response = await fetch(course.submission.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, consent: values.consent === 'yes', attribution: attribution.current ?? captureAttribution(window) }),
+        body: JSON.stringify({ ...values, wantsAdvisorCall: values.wantsAdvisorCall, consent: values.consent === 'yes', attribution: attribution.current ?? captureAttribution(window) }),
       });
       const outcome: Result = await response.json();
       if (response.ok && outcome.ok === true && typeof outcome.created === 'boolean') {
@@ -103,6 +104,31 @@ export function EnquiryForm() {
             {errors[field.name] && <p className="field-error" id={`${field.name}-error`}>{errors[field.name]}</p>}
           </div>
         ))}
+        <fieldset className="field field-full choice-field" aria-invalid={Boolean(errors.wantsAdvisorCall)} aria-describedby={errors.wantsAdvisorCall ? 'wantsAdvisorCall-error' : undefined}>
+          <legend>Would you like a free 1-on-1 call with our VLS (Academic Advisor)?</legend>
+          <div className="choice-options">
+            <label className="choice-pill"><input type="radio" name="wantsAdvisorCall" value="yes" checked={wantsAdvisorCall} onChange={() => setWantsAdvisorCall(true)} required /><span>Yes, I’d like a call</span></label>
+            <label className="choice-pill"><input type="radio" name="wantsAdvisorCall" value="no" checked={!wantsAdvisorCall} onChange={() => setWantsAdvisorCall(false)} /><span>No, just send me the brochure/details</span></label>
+          </div>
+          {errors.wantsAdvisorCall && <p className="field-error" id="wantsAdvisorCall-error">{errors.wantsAdvisorCall}</p>}
+        </fieldset>
+        {wantsAdvisorCall && <div className="field field-full call-time-field">
+          <fieldset className="field choice-field" aria-invalid={Boolean(errors.preferredCallTime)} aria-describedby={errors.preferredCallTime ? 'preferredCallTime-error' : undefined}>
+            <legend>Preferred time to call <span className="required-note">(required)</span></legend>
+            <div className="choice-options call-time-options">
+              {[
+                ['morning', 'Morning', '10:00 AM – 1:00 PM'],
+                ['afternoon', 'Afternoon', '1:00 PM – 4:00 PM'],
+                ['evening', 'Evening', '4:00 PM – 7:00 PM'],
+                ['anytime', 'Anytime', ''],
+              ].map(([value, label, hours]) => <label className="choice-pill" key={value}>
+                <input type="radio" name="preferredCallTime" value={value} required />
+                <span>{label}{hours && <small>{hours}</small>}</span>
+              </label>)}
+            </div>
+            {errors.preferredCallTime && <p className="field-error" id="preferredCallTime-error">{errors.preferredCallTime}</p>}
+          </fieldset>
+        </div>}
       </div>
       <div className="trap" aria-hidden="true">
         <label htmlFor="website">Leave this field empty</label>

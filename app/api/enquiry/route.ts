@@ -93,7 +93,7 @@ export async function POST(request: Request) {
     if (!statuses.some(option => option === status)) errors.status = 'Select your professional status.';
     if (city.length < 2 || city.length > 80 || !/\p{L}/u.test(city) || /[\p{Cc}]/u.test(city)) errors.city = 'Enter your city.';
     if (wantsAdvisorCall !== 'yes' && wantsAdvisorCall !== 'no') errors.wantsAdvisorCall = 'Select yes or no.';
-    const callTimes = ['morning', 'afternoon', 'evening', 'anytime'];
+    const callTimes = ['10-11', '11-12', '12-1', '1-2', '2-3', '3-4', '4-5', '5-6', '6-7'];
     if (wantsAdvisorCall === 'yes' && !callTimes.includes(preferredCallTime)) errors.preferredCallTime = 'Select a preferred time to call.';
     if (data.consent !== true) errors.consent = 'Please allow VLS Law Academy to contact you about this course.';
     if (!phone || Object.keys(errors).length) return reply({ message: 'Review the highlighted fields and try again.', errors }, 422);

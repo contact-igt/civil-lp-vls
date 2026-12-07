@@ -98,6 +98,7 @@ details[open] .disclosure-icon::after { transform: none; }
 .trust-section .section-photo img { aspect-ratio: 1.95; object-position: 50% 56%; }
 
 .enquiry-section { background: var(--vls-paper); border-top: 1px solid var(--vls-border); }
+.enquiry-section { scroll-margin-top: calc(var(--header-height) + 14px); }
 .enquiry-grid { display: grid; gap: 24px; }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 14px; }
 .contact-actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--vls-red); text-decoration: underline; font-weight: 630; font-size: .875rem; }
@@ -115,6 +116,12 @@ details[open] .disclosure-icon::after { transform: none; }
 .choice-pill input { flex: 0 0 17px; width: 17px; height: 17px; accent-color: var(--vls-red); }
 .choice-pill span { display: grid; line-height: 1.35; font-size: .9rem; font-weight: 550; }
 .choice-pill small { color: var(--vls-muted); font-size: .76rem; font-weight: 400; }
+.call-time-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.call-time-options .choice-pill { min-height: 44px; padding: 8px 10px; gap: 8px; border-radius: 3px; }
+.call-time-options .choice-pill:hover { border-color: color-mix(in srgb, var(--vls-red) 55%, var(--vls-field-border)); background: color-mix(in srgb, var(--vls-red) 3%, white); }
+.call-time-options .choice-pill:has(input:focus-visible) { outline: 2px solid var(--vls-red); outline-offset: 2px; }
+.call-time-options .choice-pill input { flex: 0 0 16px; width: 16px; height: 16px; }
+.call-time-options .choice-pill span { font-size: .78rem; line-height: 1.2; white-space: nowrap; }
 .call-time-field { animation: reveal-call-options 220ms ease-out both; }
 .required-note { color: var(--vls-muted); font-size: .76rem; font-weight: 400; }
 @keyframes reveal-call-options { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
@@ -159,7 +166,7 @@ body:has(.mobile-enquiry:not([hidden])) { padding-bottom: calc(59px + env(safe-a
   .form-grid { grid-template-columns: 1fr 1fr; }
   .field:first-child { grid-column: 1 / -1; }
   .field-full { grid-column: 1 / -1; }
-  .choice-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choice-options:not(.call-time-options) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .call-time-field { animation: none; } }
 @media (min-width: 700px) {

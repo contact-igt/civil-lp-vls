@@ -213,6 +213,7 @@ export default function Home() {
               <address>{academy.address}</address>
               <PhoneLink />
               <a href={`mailto:${academy.email}`}>{academy.email}</a>
+              <p>Need help with an enquiry? Contact VLS support Monday–Saturday, 9:00 AM–6:00 PM IST.</p>
             </div>
             <div>
               <h2>Follow VLS</h2>

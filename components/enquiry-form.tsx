@@ -117,13 +117,18 @@ export function EnquiryForm() {
             <legend>Preferred time to call <span className="required-note">(required)</span></legend>
             <div className="choice-options call-time-options">
               {[
-                ['morning', 'Morning', '10:00 AM – 1:00 PM'],
-                ['afternoon', 'Afternoon', '1:00 PM – 4:00 PM'],
-                ['evening', 'Evening', '4:00 PM – 7:00 PM'],
-                ['anytime', 'Anytime', ''],
-              ].map(([value, label, hours]) => <label className="choice-pill" key={value}>
+                ['10-11', '10:00 AM – 11:00 AM'],
+                ['11-12', '11:00 AM – 12:00 PM'],
+                ['12-1', '12:00 PM – 1:00 PM'],
+                ['1-2', '1:00 PM – 2:00 PM'],
+                ['2-3', '2:00 PM – 3:00 PM'],
+                ['3-4', '3:00 PM – 4:00 PM'],
+                ['4-5', '4:00 PM – 5:00 PM'],
+                ['5-6', '5:00 PM – 6:00 PM'],
+                ['6-7', '6:00 PM – 7:00 PM'],
+              ].map(([value, hours]) => <label className="choice-pill" key={value}>
                 <input type="radio" name="preferredCallTime" value={value} required />
-                <span>{label}{hours && <small>{hours}</small>}</span>
+                <span>{hours}</span>
               </label>)}
             </div>
             {errors.preferredCallTime && <p className="field-error" id="preferredCallTime-error">{errors.preferredCallTime}</p>}

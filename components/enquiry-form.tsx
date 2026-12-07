@@ -108,7 +108,7 @@ export function EnquiryForm() {
           <legend>Would you like a free 1-on-1 call with our VLS (Academic Advisor)?</legend>
           <div className="choice-options">
             <label className="choice-pill"><input type="radio" name="wantsAdvisorCall" value="yes" checked={wantsAdvisorCall} onChange={() => setWantsAdvisorCall(true)} required /><span>Yes, I’d like a call</span></label>
-            <label className="choice-pill"><input type="radio" name="wantsAdvisorCall" value="no" checked={!wantsAdvisorCall} onChange={() => setWantsAdvisorCall(false)} /><span>No, just send me the brochure/details</span></label>
+            <label className="choice-pill"><input type="radio" name="wantsAdvisorCall" value="no" checked={!wantsAdvisorCall} onChange={() => setWantsAdvisorCall(false)} /><span>No</span></label>
           </div>
           {errors.wantsAdvisorCall && <p className="field-error" id="wantsAdvisorCall-error">{errors.wantsAdvisorCall}</p>}
         </fieldset>
